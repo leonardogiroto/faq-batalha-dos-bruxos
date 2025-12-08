@@ -16,9 +16,24 @@ const lato = Lato({
 });
 
 export const metadata: Metadata = {
-  title: "FAQ: Batalha dos Bruxos",
+  metadataBase: new URL("https://faq.batalhadosbruxos.com.br"),
+  title: {
+    default: "FAQ | Batalha dos Bruxos",
+    template: "%s | FAQ – Batalha dos Bruxos",
+  },
   description:
-    "FAQ oficial e informações atualizadas do jogo Batalha dos Bruxos.",
+    "FAQ oficial com informações atualizadas do jogo Batalha dos Bruxos.",
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: "FAQ | Batalha dos Bruxos",
+    description:
+      "FAQ oficial com informações atualizadas do jogo Batalha dos Bruxos. Encontre respostas rápidas sobre dúvidas comuns sobre o jogo e suas regras.",
+    siteName: "FAQ | Batalha dos Bruxos",
+  },
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({

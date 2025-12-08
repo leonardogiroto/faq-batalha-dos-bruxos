@@ -11,7 +11,7 @@ export default function Home() {
 
         <Image
           className="w-full"
-          src="/caixa-batalha-dos-bruxos.jpeg"
+          src="/caixa-batalha-dos-bruxos.png"
           alt=""
           width={1024}
           height={900}
