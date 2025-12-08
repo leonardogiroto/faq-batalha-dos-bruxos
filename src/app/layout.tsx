@@ -28,8 +28,16 @@ export const metadata: Metadata = {
     url: "/",
     title: "FAQ | Batalha dos Bruxos",
     description:
-      "FAQ oficial com informações atualizadas do jogo Batalha dos Bruxos. Encontre respostas rápidas sobre dúvidas comuns sobre o jogo e suas regras.",
+      "Encontre respostas rápidas sobre dúvidas comuns sobre o jogo e suas regras.",
     siteName: "FAQ | Batalha dos Bruxos",
+    images: [
+      {
+        url: "/opengraph-image.jpg",
+        width: 320,
+        height: 320,
+        alt: "Chapéu de bruxo, logo oficial do jogo Batalha dos Bruxos.",
+      },
+    ],
   },
   icons: {
     icon: "/favicon.ico",
