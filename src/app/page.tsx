@@ -1,5 +1,8 @@
 import { FAQ } from "@/components/FAQ/FAQ";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { FolderOpen } from "lucide-react";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -17,6 +20,15 @@ export default function Home() {
           height={900}
           preload
         />
+
+        <Button asChild className="mt-6 mb-2" variant="secondary" size="sm">
+          <Link
+            target="_blank"
+            href="https://drive.google.com/drive/folders/1fXV7B5YjDuMnuRJf2VvI6TYdMa_ICwzK?usp=drive_link"
+          >
+            <FolderOpen /> Acesse aqui o manual do jogo
+          </Link>
+        </Button>
 
         <FAQ />
       </main>
