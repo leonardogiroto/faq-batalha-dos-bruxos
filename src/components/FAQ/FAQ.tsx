@@ -99,7 +99,7 @@ export function FAQ() {
         <CheckCircle2Icon />
         <AlertDescription>
           Este FAQ é um documento vivo - conforme novas dúvidas surgirem, vamos
-          atualizar esta página para deixar as regras claras para todo mundo!
+          incrementando ele!
         </AlertDescription>
       </Alert>
     </section>

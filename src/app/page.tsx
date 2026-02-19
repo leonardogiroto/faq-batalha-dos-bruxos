@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { FolderOpen } from "lucide-react";
 import Link from "next/link";
+import { ChatDialog } from "@/components/chat/ChatDialog";
 
 export default function Home() {
   return (
@@ -26,11 +27,12 @@ export default function Home() {
             target="_blank"
             href="https://drive.google.com/drive/folders/1fXV7B5YjDuMnuRJf2VvI6TYdMa_ICwzK?usp=drive_link"
           >
-            <FolderOpen /> Acesse aqui o manual do jogo
+            <FolderOpen /> Acesse aqui os manuais
           </Link>
         </Button>
 
         <FAQ />
+        <ChatDialog />
       </main>
     </div>
   );
