@@ -152,6 +152,9 @@ export class GeminiService {
    * Returns the cache name for use in generateContent, or null if caching fails
    * (in which case we fall back to sending systemInstruction inline).
    *
+   * On cold start (serverless), lists existing caches to find one matching our
+   * content hash before creating a new one — avoids duplicate caches across instances.
+   *
    * Uses a shared promise to prevent concurrent cache creation from parallel requests.
    */
   private async ensureCache(): Promise<string | null> {
@@ -164,12 +167,34 @@ export class GeminiService {
     if (!cacheInitPromise) {
       cacheInitPromise = (async () => {
         try {
+          const displayName = `batalha-bruxos-${contentHash}`;
+
+          // Try to find an existing cache matching our content hash
+          const listRes = await fetch(`${CACHE_API_BASE}/cachedContents?key=${this.apiKey}`);
+          if (listRes.ok) {
+            const listData = await listRes.json();
+            const existing = (listData.cachedContents ?? []).find(
+              (c: { displayName?: string }) => c.displayName === displayName,
+            );
+            if (existing?.name) {
+              primaryCacheName = existing.name;
+              // Use remaining TTL from existing cache (parseExpireTime), fallback to half TTL
+              const expireTime = existing.expireTime ? new Date(existing.expireTime).getTime() : 0;
+              primaryCacheExpiry = expireTime > now ? expireTime - 60_000 : now + (CACHE_TTL_SECONDS / 2) * 1000;
+              console.log(
+                `[GeminiService] Reusing existing cache: ${primaryCacheName} (hash=${contentHash})`,
+              );
+              return primaryCacheName;
+            }
+          }
+
+          // No matching cache found — create a new one
           const res = await fetch(`${CACHE_API_BASE}/cachedContents?key=${this.apiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               model: 'models/gemini-2.5-flash',
-              displayName: `batalha-bruxos-${contentHash}`,
+              displayName,
               systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
               ttl: `${CACHE_TTL_SECONDS}s`,
             }),
@@ -183,14 +208,13 @@ export class GeminiService {
 
           const data = await res.json();
           primaryCacheName = data.name;
-          // Refresh 1 minute before actual expiry to avoid using an expired cache
           primaryCacheExpiry = now + (CACHE_TTL_SECONDS - 60) * 1000;
           console.log(
-            `[GeminiService] Created cached content: ${primaryCacheName} (hash=${contentHash})`,
+            `[GeminiService] Created new cache: ${primaryCacheName} (hash=${contentHash})`,
           );
           return primaryCacheName;
         } catch (err) {
-          console.warn('[GeminiService] Cache creation error, using inline system instruction:', err);
+          console.warn('[GeminiService] Cache error, using inline system instruction:', err);
           return null;
         } finally {
           cacheInitPromise = null;
