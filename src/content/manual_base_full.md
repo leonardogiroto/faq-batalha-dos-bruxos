@@ -7,7 +7,7 @@ Ou quem eliminar todos os inimigos!
 2. Token de Iniciativa: entregue para o bruxo que conseguir estalar os dedos o mais alto.
 3. Embaralhe os Pergaminhos de Magia, distribua 2 para cada jogador, coloque o restante no centro da mesa ao lado da Trilha de Ameaça.  
 4. Ao lado do monte, forme uma pilha de descarte conforme as magias forem usadas.  
-5. Para começar a batalha, cada bruxo recebe 1 varinha, carta do personagem escolhido, magia única do personagem, 6 marcadores de vida da cor do personagem.
+5. Para começar a batalha, cada bruxo recebe 1 varinha, carta do personagem escolhido, magia única do personagem, 6 marcadores de vida da cor do personagem (vida máxima).
 
 ## Rodadas
 
