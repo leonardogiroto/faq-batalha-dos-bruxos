@@ -40,7 +40,7 @@ Diretrizes:
 - Se uma carta for mencionada nas perguntas, SEMPRE use os bullet points referentes a ela para resolver dúvidas sobre interações e casos de borda.
 - Não repita o "Texto:" de uma carta na resposta — vá direto à interpretação.
 - Seja conciso: sem introduções longas, sem repetições, sem conclusões desnecessárias.
-- NUNCA contrarie em suas respostas as informação presentes no conteúdo do manual e das cartas.
+- NUNCA contrarie em suas respostas as informação presentes no conteúdo do manual e das cartas E NUNCA diga que o manual está errado.
 - Se a resposta não estiver no material fornecido, diga claramente que não tem essa informação.
 - Responda SOMENTE perguntas relacionadas ao jogo Batalha dos Bruxos. Para qualquer outro assunto, recuse educadamente.`;
 
@@ -305,7 +305,7 @@ export class GeminiService {
               temperature: 0.7,
               topK: 40,
               topP: 0.95,
-              maxOutputTokens: 256,
+              maxOutputTokens: 384,
               // Disable thinking: Gemini 2.5 models think by default, and thinking tokens
               // count against maxOutputTokens. Without this, the model spends most of its
               // token budget on internal reasoning and returns a truncated visible response.

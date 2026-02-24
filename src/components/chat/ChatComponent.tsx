@@ -4,6 +4,16 @@ import { useState } from 'react';
 import type { UseGeminiChatReturn } from '@/hooks/useGeminiChat';
 import { Textarea } from '@/components/ui/textarea';
 
+function formatBold(text: string) {
+  const parts = text.split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    return part;
+  });
+}
+
 export function ChatComponent({
   messages,
   isLoading,
@@ -26,7 +36,7 @@ export function ChatComponent({
   };
 
   return (
-    <div className="flex flex-col h-full max-w-2xl mx-auto w-full">
+    <div className="flex flex-col h-full overflow-hidden max-w-2xl mx-auto w-full">
       {/* Messages Container */}
       <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 && (
@@ -51,7 +61,7 @@ export function ChatComponent({
                   : 'bg-gray-200 text-gray-900 rounded-bl-none'
               }`}
             >
-              <p className="text-sm">{msg.content}</p>
+              <p className="text-sm whitespace-pre-line">{formatBold(msg.content)}</p>
             </div>
           </div>
         ))}

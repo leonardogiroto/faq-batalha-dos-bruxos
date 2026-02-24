@@ -7,7 +7,7 @@ Ou quem eliminar todos os inimigos!
 2. Token de Iniciativa: entregue para o bruxo que conseguir estalar os dedos o mais alto.
 3. Embaralhe os Pergaminhos de Magia, distribua 2 para cada jogador, coloque o restante no centro da mesa ao lado da Trilha de Ameaça.  
 4. Ao lado do monte, forme uma pilha de descarte conforme as magias forem usadas.  
-5. Para começar a batalha, cada bruxo recebe 1 varinha, carta do personagem escolhido, magia única do personagem, 6 marcadores de vida da cor do personagem (vida máxima).
+5. Para começar a batalha, cada bruxo recebe 1 varinha, 1 carta do personagem escolhido, 1 magia única do personagem (começam o jogo com 3 cartas), 6 marcadores de vida da cor do personagem (vida máxima).
 
 ## Rodadas
 
@@ -50,15 +50,16 @@ Ele olha os Pergaminhos de Magia do topo do baralho e, ao final da rodada, distr
 
 ### Último Sobrevivente (3 a 6 bruxos)
 O objetivo passa a ser o último bruxo em pé ao fim da batalha!
-- Ao atingir o nível máximo da Trilha de Ameaça, você cura 1 de Vida e todos os inimigos perdem 1 de Vida imediatamente (imbloqueável).  
+- Ao atingir o nível máximo da Trilha de Ameaça, você cura 1 de Vida e todos os inimigos perdem 1 de Vida imediatamente (imbloqueável) - e você retorna para a casa inicial da Trilha de Ameaça.  
 - Ao ser eliminado, suas magias em mãos são abertas na mesa e podem ser compradas pelos demais — com prioridade para quem o eliminou.  
 A batalha continua até que todos os inimigos sejam eliminados e reste apenas um bruxo.
 
 ### Duelo Bruxo (2 bruxos)
 Joguem 3 partidas; vence quem ganhar 2 delas!
 - Ao fim de cada rodada, revele 4 magias na mesa. Cada bruxo repõe a mão e as que não forem escolhidas são descartadas.  
-- Na preparação, em vez de distribuir 3 magias, revele 4 na mesa. O bruxo com o Token de Iniciativa escolhe 1 e revezem na escolha até acabar. Então revele mais 4 e comprem dessa mesma forma até cada bruxo ter 4 cartas em mãos.
+- Na preparação, em vez de distribuir 3 magias, revele 4 na mesa. O bruxo com o Token de Iniciativa escolhe 1 e revezem na escolha até acabar. Então revele mais 4 e comprem dessa mesma forma até cada bruxo ter 4 cartas em mãos (3 pergaminhos de magia + 1 magia única de personagem).
 Um modo mais estratégico de leitura do oponente.
+O modo padrão do jogo funciona para 2 jogadores, mas esse modo é o recomendado para 2 jogadores.
 
 ### Equipes (4 ou 6 bruxos)
 Formam-se equipes de 2 ou 3 bruxos.
@@ -69,3 +70,15 @@ Regras:
 - Efeitos de cura podem ser usados em você ou em seus aliados.  
 E mais: quando um bruxo é derrotado, um membro da equipe pode compartilhar até metade de sua Vida para que ele continue no jogo!
 Para esse modo, retire as magias “Tornado” e “Luz Compartilhada” do baralho.
+
+## Variante: Tá Pegando Fogo
+Pode ser usada no modo tradicional ou em qualquer modo alternativo.
+- Quando um bruxo é eliminado a Trilha de Ameaça começa a queimar.
+- Pegue a peça de brasa e coloque acima da trilha na coluna zero.
+- Ao final da rodada, todos os bruxos que estiverem naquela coluna são eliminados.
+- Ao final de cada rodada o fogo avança uma coluna eliminando os bruxos no caminho.
+- Se todos os bruxos forem eliminados pelo fogo ao mesmo tempo ninguém ganha a partida.
+
+Opcionalmente para deixar o jogo ainda mais intenso aplique também:
+- A Trilha de Ameaça começa a queimar a partir do final da segunda rodada ou
+- A Trilha de Ameaça começa a queimar se todos os bruxos se defenderem em alguma rodada
