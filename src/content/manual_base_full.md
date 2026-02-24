@@ -39,6 +39,7 @@ Se a magia não for revelada até o fim da rodada, o Pergaminho de Magia é desc
 
 ### Fim da rodada
 Após todos jogarem, a rodada termina:
+- Cartas baixadas são descartadas.
 - Token de Iniciativa passa ao bruxo seguinte.  
 - Todos repõem as cartas de suas mãos.  
 
