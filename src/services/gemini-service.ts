@@ -405,7 +405,7 @@ export class GeminiService {
           temperature: 0.7,
           topK: 40,
           topP: 0.95,
-          maxOutputTokens: 384,
+          maxOutputTokens: 320,
           thinkingConfig: { thinkingBudget: 0 },
         };
         const safetySettings = [
