@@ -20,7 +20,7 @@ Postura de defesa: bloqueie ataques e cure 1 de Vida.
 
 ### 2) Preparar Magias
 Cada bruxo escolhe um Pergaminho de Magia de sua mão e o coloca virado para baixo à sua frente.
-Uma magia sempre deve ser conjurada!
+Uma magia sempre deve ser baixada por cada bruxo toda rodada!
 Após todos baixarem suas magias, começando pelo bruxo em posse do Token de Iniciativa, é hora de realizar os ataques.
 Obs: magias em que está escrito Requer ataque precisam que o jogador tenha atacado naquela rodada (precisa de um alvo), assim como quando está escrito Requer defesa precisa que o jogador tenha se defendido. Caso contrário o efeito da magia não é realizado.
 

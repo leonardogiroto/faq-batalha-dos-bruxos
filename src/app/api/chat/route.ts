@@ -1,6 +1,7 @@
+import { createHash } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getGeminiService } from '@/services/gemini-service';
-import type { ChatRequest } from '@/services/gemini-service';
+import type { ChatRequest, Message } from '@/services/gemini-service';
 
 /**
  * POST /api/chat
@@ -109,6 +110,46 @@ function isAllowedOrigin(request: NextRequest): boolean {
   return false;
 }
 
+// ---------------------------------------------------------------------------
+// Google Sheets logging (fire-and-forget)
+// ---------------------------------------------------------------------------
+
+async function logToSheets(data: {
+  question: string;
+  response: string;
+  model: string | undefined;
+  tokens_input: number | undefined;
+  tokens_output: number | undefined;
+  ip: string;
+}): Promise<void> {
+  const webhookUrl = process.env.LOGGING_WEBHOOK_URL;
+  if (!webhookUrl) {
+    console.warn('[logToSheets] LOGGING_WEBHOOK_URL não configurada, pulando logging.');
+    return;
+  }
+
+  console.log('[logToSheets] Enviando log para Google Sheets...');
+
+  try {
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        question: data.question,
+        response: data.response,
+        model: data.model ?? 'unknown',
+        tokens_input: data.tokens_input ?? 0,
+        tokens_output: data.tokens_output ?? 0,
+      }),
+    });
+    const body = await res.text();
+    console.log(`[logToSheets] Resposta do webhook: ${res.status} ${res.statusText} | redirected: ${res.redirected} | url: ${res.url} | body: ${body.slice(0, 500)}`);
+  } catch (err) {
+    console.error('[logToSheets] Falha ao enviar log:', err);
+  }
+}
+
 /** Server-side history cap: mirrors HISTORY_WINDOW=2 in the frontend hook. */
 const MAX_MESSAGES = 5;
 
@@ -165,6 +206,17 @@ export async function POST(request: NextRequest) {
 
     // Get response from Gemini
     const response = await geminiService.chat(body);
+
+    // Log question + response to Google Sheets (fire-and-forget)
+    const lastUserMessage = (body.messages as Message[]).findLast((m) => m.role === 'user');
+    void logToSheets({
+      question: lastUserMessage?.content ?? '',
+      response: response.content,
+      model: response.model,
+      tokens_input: response.tokens?.input,
+      tokens_output: response.tokens?.output,
+      ip,
+    });
 
     return NextResponse.json(response, { status: 200 });
   } catch (error) {
