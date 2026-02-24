@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -63,6 +64,7 @@ export interface ChatResponse {
   tokens?: {
     input: number;
     output: number;
+    cached?: number; // cached input tokens (context caching)
     thinking?: number; // thinking tokens consumed (Gemini 2.5+ only)
   };
 }
@@ -77,6 +79,29 @@ export interface ChatResponse {
  */
 const FALLBACK_COOLDOWN_MS = 60_000; // 1 minute before retrying the primary model
 let primaryModelExhaustedUntil = 0;
+
+/**
+ * Context caching — avoids resending the ~4K-token system instruction on every request.
+ *
+ * Gemini's cachedContents API stores the system instruction server-side and returns a
+ * cache name we reference in generateContent requests. Cached input tokens are billed
+ * at a 90% discount on Gemini 2.5 models.
+ *
+ * Cache invalidation: we compute a SHA-256 hash of the content files at module load.
+ * When content changes (new deploy), the hash changes, a new cache is created, and the
+ * old one expires naturally via its TTL.
+ */
+const CACHE_TTL_SECONDS = 3600; // 1 hour
+const CACHE_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const contentHash = createHash('sha256')
+  .update(manualContent)
+  .update(cartasContent)
+  .digest('hex')
+  .slice(0, 16);
+
+let primaryCacheName: string | null = null;
+let primaryCacheExpiry = 0;
+let cacheInitPromise: Promise<string | null> | null = null;
 
 /**
  * Module-level singleton so the concurrency limiter (`inFlight`) is shared across
@@ -123,6 +148,60 @@ export class GeminiService {
           'Please add it to your .env.local file.',
       );
     }
+  }
+
+  /**
+   * Lazily creates (or reuses) a Gemini cached content for the system instruction.
+   * Returns the cache name for use in generateContent, or null if caching fails
+   * (in which case we fall back to sending systemInstruction inline).
+   *
+   * Uses a shared promise to prevent concurrent cache creation from parallel requests.
+   */
+  private async ensureCache(): Promise<string | null> {
+    const now = Date.now();
+
+    if (primaryCacheName && now < primaryCacheExpiry) {
+      return primaryCacheName;
+    }
+
+    if (!cacheInitPromise) {
+      cacheInitPromise = (async () => {
+        try {
+          const res = await fetch(`${CACHE_API_BASE}/cachedContents?key=${this.apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: 'models/gemini-2.5-flash',
+              displayName: `batalha-bruxos-${contentHash}`,
+              systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+              ttl: `${CACHE_TTL_SECONDS}s`,
+            }),
+          });
+
+          if (!res.ok) {
+            const errBody = await res.text();
+            console.warn(`[GeminiService] Cache creation failed (${res.status}): ${errBody}`);
+            return null;
+          }
+
+          const data = await res.json();
+          primaryCacheName = data.name;
+          // Refresh 1 minute before actual expiry to avoid using an expired cache
+          primaryCacheExpiry = now + (CACHE_TTL_SECONDS - 60) * 1000;
+          console.log(
+            `[GeminiService] Created cached content: ${primaryCacheName} (hash=${contentHash})`,
+          );
+          return primaryCacheName;
+        } catch (err) {
+          console.warn('[GeminiService] Cache creation error, using inline system instruction:', err);
+          return null;
+        } finally {
+          cacheInitPromise = null;
+        }
+      })();
+    }
+
+    return cacheInitPromise;
   }
 
   /**
@@ -209,10 +288,13 @@ export class GeminiService {
    *   up to maxRetries times before throwing.
    * - On fetch timeout (30s): throws a descriptive error.
    *
+   * `buildInit` is called each iteration so the request body can differ between
+   * primary (uses cachedContent) and fallback (sends systemInstruction inline).
+   *
    * Returns both the Response and the model URL that succeeded.
    */
   private async fetchWithRetry(
-    init: RequestInit,
+    buildInit: (useFallback: boolean) => RequestInit,
   ): Promise<{ res: Response; modelUrl: string }> {
     let attempt = 0;
     let backoffMs = this.initialBackoffMs;
@@ -220,6 +302,7 @@ export class GeminiService {
 
     while (true) {
       const url = useFallback ? this.fallbackApiUrl : this.primaryApiUrl;
+      const init = buildInit(useFallback);
 
       let res: Response;
       try {
@@ -288,40 +371,46 @@ export class GeminiService {
         const lastMessage = request.messages[request.messages.length - 1];
         this.validateInput(lastMessage.content);
 
+        // Try to use cached system instruction for the primary model (90% input token discount).
+        // Falls back to inline systemInstruction if cache creation fails or on fallback model.
+        const cacheName = await this.ensureCache();
+
         console.log(
-          `[GeminiService] Sending request (primary: ${this.primaryApiUrl.match(/models\/([^:]+)/)?.[1]})`,
+          `[GeminiService] Sending request (primary: ${this.primaryApiUrl.match(/models\/([^:]+)/)?.[1]}, cache=${cacheName ? 'hit' : 'miss'})`,
         );
 
-        const { res: response, modelUrl } = await this.fetchWithRetry({
+        const formattedMessages = this.formatMessages(request.messages);
+        const generationConfig = {
+          temperature: 0.7,
+          topK: 40,
+          topP: 0.95,
+          maxOutputTokens: 384,
+          thinkingConfig: { thinkingBudget: 0 },
+        };
+        const safetySettings = [
+          { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+        ];
+
+        const { res: response, modelUrl } = await this.fetchWithRetry((useFallback) => ({
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'x-goog-api-key': this.apiKey,
           },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-            contents: this.formatMessages(request.messages),
-            generationConfig: {
-              temperature: 0.7,
-              topK: 40,
-              topP: 0.95,
-              maxOutputTokens: 384,
-              // Disable thinking: Gemini 2.5 models think by default, and thinking tokens
-              // count against maxOutputTokens. Without this, the model spends most of its
-              // token budget on internal reasoning and returns a truncated visible response.
-              thinkingConfig: { thinkingBudget: 0 },
-            },
-            safetySettings: [
-              { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
-              { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
-              {
-                category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-                threshold: 'BLOCK_MEDIUM_AND_ABOVE',
-              },
-              { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
-            ],
+            // Primary model with valid cache → use cachedContent (90% cheaper input tokens).
+            // Fallback model or no cache → send systemInstruction inline.
+            ...(cacheName && !useFallback
+              ? { cachedContent: cacheName }
+              : { systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] } }),
+            contents: formattedMessages,
+            generationConfig,
+            safetySettings,
           }),
-        });
+        }));
 
         const model = modelUrl === this.primaryApiUrl ? 'primary' : 'fallback';
         const modelName = modelUrl.match(/models\/([^:]+)/)?.[1] ?? model;
@@ -345,6 +434,7 @@ export class GeminiService {
           ? {
               input: usage.promptTokenCount || 0,
               output: usage.candidatesTokenCount || 0,
+              ...(usage.cachedContentTokenCount ? { cached: usage.cachedContentTokenCount } : {}),
               ...(usage.thoughtsTokenCount ? { thinking: usage.thoughtsTokenCount } : {}),
             }
           : undefined;
@@ -352,6 +442,7 @@ export class GeminiService {
         console.log(
           `[GeminiService] ${modelName} | finishReason=${finishReason} | ` +
             `input=${tokens?.input ?? '?'} output=${tokens?.output ?? '?'}` +
+            (tokens?.cached ? ` cached=${tokens.cached}` : '') +
             (tokens?.thinking ? ` thinking=${tokens.thinking}` : ''),
         );
 

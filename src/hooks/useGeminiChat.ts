@@ -17,7 +17,7 @@ export interface UseGeminiChatReturn {
  * Full history is kept in state for display; only the last window is sent to the model.
  * Keeps follow-up questions working while bounding input token costs.
  */
-const HISTORY_WINDOW = 2;
+const HISTORY_WINDOW = 1;
 
 /**
  * Hook for managing chat with Gemini API
