@@ -848,4 +848,108 @@ export const faqItems: FAQItem[] = [
     ),
     isFixed: false,
   },
+  {
+    id: "enganacao-cura-defesa",
+    question:
+      "Quem jogou Enganação se cura com a Postura de Defesa antes de mudar para ataque?",
+    searchableText: `Não! A carta Enganação diz explicitamente: "Se ativada, a pessoa não cura Vida pela Postura de Defesa. A Postura executada na rodada será a Postura de Ataque." Ou seja, ao revelar a Enganação, você troca sua postura para ataque e escolhe um alvo na hora — mas a cura da defesa não acontece. Você não se cura e depois muda; a troca anula a cura.`,
+    content: (
+      <>
+        <p>
+          <strong>Não!</strong> Quando a carta <i>Enganação</i> é
+          ativada, a pessoa não cura Vida pela Postura de Defesa. A Postura
+          executada na rodada será a Postura de Ataque.
+        </p>
+        <p>
+          Ou seja, ao revelar a <i>Enganação</i>, você troca sua postura para
+          ataque e escolhe um alvo na hora — mas a cura da defesa{" "}
+          <strong>não acontece</strong>.
+        </p>
+      </>
+    ),
+    isFixed: false,
+  },
+  {
+    id: "luz-compartilhada-ataque",
+    question:
+      "Luz Compartilhada só recupera Vida ou apontar a varinha conta como ataque?",
+    searchableText: `A Luz Compartilhada só recupera Vida — ela não é um ataque. O ataque vem da Postura, não da carta. Se você estiver em Postura de Ataque, seu ataque acontece normalmente (causando 1 de dano ao alvo) e o efeito da Luz Compartilhada também é aplicado (seus inimigos curam 1 de Vida, você cura 2). Se estiver em Postura de Defesa, apenas o efeito de cura da carta acontece, sem ataque nenhum.`,
+    content: (
+      <>
+        <p>
+          Se você estiver em Postura de Ataque, seu ataque acontece normalmente
+          (causando 1 de dano ao alvo) e o efeito da <i>Luz Compartilhada</i>{" "}
+          também é aplicado (seus inimigos curam 1 de Vida, você cura 2). Se
+          estiver em Postura de Defesa, apenas o efeito de cura da carta
+          acontece, sem ataque nenhum.
+        </p>
+      </>
+    ),
+    isFixed: false,
+  },
+  {
+    id: "morrer-antes-da-vez-cura",
+    question:
+      "Se eu perdi todas as vidas antes da minha vez, posso usar uma magia de cura para sobreviver?",
+    searchableText: `Depende da carta! Se a sua magia diz "Pode ser ativada antes do seu turno" (como Resiliência), você pode revelá-la antes de morrer e se salvar. Mas magias de cura comuns, como Poção Restauradora, só podem ser ativadas na sua vez. Se você for eliminado antes do seu turno chegar, não terá a chance de usá-la. Por isso a ordem do Token de Iniciativa é tão importante!`,
+    content: (
+      <>
+        <p>
+          <strong>Depende da carta!</strong> A carta <strong>Barreira Mágica</strong>, você pode revelá-la
+          antes de morrer e se salvar.
+        </p>
+        <p>
+          Mas magias de cura comuns, como <i>Poção Restauradora</i> e <i>Luz Compartilhada</i>, só podem
+          ser ativadas na sua vez. Se você for eliminado antes do seu turno
+          chegar, não terá a chance de usá-la.
+        </p>
+      </>
+    ),
+    isFixed: false,
+  },
+  {
+    id: "vinganca-contra-tornado",
+    question:
+      "Se eu joguei Vingança e meu alvo jogou Tornado, como resolve?",
+    searchableText: `O Tornado (⚡) é revelado no começo da rodada, antes de qualquer turno. Seu efeito obriga todos que atacaram o usuário do Tornado a escolher outro alvo. Então, quando chegar a sua vez, você deve redirecionar seu ataque para outro inimigo. A Vingança faz com que nenhum ataque ao seu alvo possa ser bloqueado — e o seu novo alvo (após o redirecionamento) passa a ser o alvo da Vingança. Se não houver outro alvo disponível, você não atacará ninguém naquela rodada.`,
+    content: (
+      <>
+        <p>
+          O <i>Tornado</i> (⚡) é revelado no começo da rodada e seu efeito obriga todos que atacaram o usuário do{" "}
+          <i>Tornado</i> a escolher outro alvo.
+        </p>
+        <p>
+          Então, você deve redirecionar seu ataque para
+          outro inimigo. A <i>Vingança</i> faz com que nenhum ataque ao seu alvo
+          possa ser bloqueado — e o seu{" "}
+          <strong>novo alvo</strong> (após o redirecionamento) passa a ser o alvo
+          da <i>Vingança</i>. Se não houver outro alvo disponível, você não
+          atacará ninguém naquela rodada.
+        </p>
+      </>
+    ),
+    isFixed: false,
+  },
+  {
+    id: "decisoes-dano-mais-efeito",
+    question:
+      "O alvo da carta Decisões, além de perder Vida com o ataque, também precisa escolher o efeito da carta?",
+    searchableText: `Sim! O ataque causa dano normalmente (1 de Vida pela Postura de Ataque) e, além disso, o alvo precisa escolher entre perder 1 de Nível de Ameaça ou dar 2 de cura ao atacante. São efeitos separados: o dano do ataque e a escolha da carta. Mesmo que o alvo morra com o dano do ataque, ele ainda pode escolher o efeito da Decisões.`,
+    content: (
+      <>
+        <p>
+          <strong>Sim!</strong> O ataque causa dano normalmente (1 de Vida pela
+          Postura de Ataque) e, <strong>além disso</strong>, o alvo precisa
+          escolher entre perder 1 de Nível de Ameaça ou dar 2 de cura ao
+          atacante.
+        </p>
+        <p>
+          São efeitos separados: o dano do ataque e a escolha da carta. E mesmo
+          que o alvo morra com o dano do ataque, ele ainda pode escolher o
+          efeito da <i>Decisões</i>.
+        </p>
+      </>
+    ),
+    isFixed: false,
+  },
 ];
