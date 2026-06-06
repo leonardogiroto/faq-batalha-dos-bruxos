@@ -113,6 +113,10 @@ function isAllowedOrigin(request: NextRequest): boolean {
 const MAX_MESSAGES = 3;
 
 export async function POST(request: NextRequest) {
+  if (process.env.CHAT_ENABLED !== 'true') {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
+
   try {
     // Validate request method
     if (request.method !== 'POST') {

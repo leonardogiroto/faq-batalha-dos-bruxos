@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { FolderOpen } from "lucide-react";
 import Link from "next/link";
-import { ChatDialog } from "@/components/chat/ChatDialog";
+// import { ChatDialog } from "@/components/chat/ChatDialog";
 
 export default function Home() {
   return (
@@ -32,7 +32,7 @@ export default function Home() {
         </Button>
 
         <FAQ />
-        <ChatDialog />
+        {/* <ChatDialog /> */}
       </main>
     </div>
   );
